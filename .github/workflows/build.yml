@@ -36,6 +36,14 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
 
+      - name: Ensure release tag exists
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/git/ref/tags/$TAG" >/dev/null 2>&1 || \
+            gh api -X POST "repos/${{ github.repository }}/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" >/dev/null
+
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           bin: dex2rs
