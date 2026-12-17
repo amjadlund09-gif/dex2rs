@@ -44,6 +44,13 @@ jobs:
           gh api "repos/${{ github.repository }}/git/ref/tags/$TAG" >/dev/null 2>&1 || \
             gh api -X POST "repos/${{ github.repository }}/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" >/dev/null
 
+      - name: Ensure release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "dex2rs $TAG" --notes "Built from upstream master on GitHub Actions."
+
       - uses: taiki-e/upload-rust-binary-action@v1
         with:
           bin: dex2rs
